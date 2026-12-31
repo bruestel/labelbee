@@ -4,7 +4,7 @@ The [ESP32-P4-Module-DEV-KIT](https://docs.waveshare.com/ESP32-P4-Module-DEV-KIT
 it has USB-A sockets for the printer, Ethernet, and an ESP32-C6 for WiFi.
 
 **Status: tried on a board with chip revision v3.2: printing, Ethernet, WiFi and updating over
-Ethernet work. Updating over WiFi has not been tried.**
+both work.**
 
 ## Setting up
 
@@ -49,7 +49,8 @@ full speed (`fsls_only`).
 **WiFi.** The ESP32-C6 runs Espressif's ESP-Hosted firmware and is reached over SDIO. If it does not
 answer, labelbee runs with Ethernet alone. One of these boards came with an old ESP-Hosted version
 that stopped receiving under load, for example during an update over WiFi. If the link fails while it
-is in use, labelbee restarts, which resets the C6 too. Use the cable for updates.
+is in use, labelbee restarts, which resets the C6 too. An update over WiFi
+worked once the C6 had ESP-Hosted 2.13.1. With older firmware on the C6, use the cable for updates.
 
 ## Pins
 
