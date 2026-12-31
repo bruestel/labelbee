@@ -17,6 +17,12 @@ endif()
 message(STATUS "Firmware version: ${PROJECT_VER}")
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+
+# The ESP32-P4 build has more components and another ESP-IDF: its own lock file.
+if(IDF_TARGET STREQUAL "esp32p4")
+    idf_build_set_property(DEPENDENCIES_LOCK "dependencies.lock.esp32p4")
+endif()
+
 # project_name in the app descriptor: a later OTA handler will refuse images whose name differs.
 # Do not rename it once devices run this firmware.
 project(labelbee)

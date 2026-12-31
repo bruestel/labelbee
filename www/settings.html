@@ -36,6 +36,14 @@
         </summary>
         <dl class="facts" id="tp-facts"></dl>
       </details>
+      <details class="tile" id="tile-eth" hidden>
+        <summary>
+          <span class="tile-icon mdi-glyph" aria-hidden="true">&#xF0200;</span>
+          <span class="tile-text"><span class="tile-title">Ethernet</span><strong class="tile-value" id="te-value">…</strong><span class="tile-sub" id="te-sub"></span></span>
+          <span class="tile-more mdi-glyph" aria-hidden="true">&#xF0140;</span>
+        </summary>
+        <dl class="facts" id="te-facts"></dl>
+      </details>
       <details class="tile" id="tile-wifi">
         <summary>
           <span class="tile-icon mdi-glyph" id="tw-icon" aria-hidden="true">&#xF092F;</span>
@@ -75,7 +83,7 @@
         <section class="spanel" id="panel-drucker" role="tabpanel" aria-labelledby="tab-drucker">
           <div class="card">
             <h2 data-i18n>Printer</h2>
-            <label class="switch-row">
+            <label class="switch-row" id="p-power-row">
               <span><strong data-i18n>Printer switched on</strong><small data-i18n>Normally always on. Switch it off only when there are problems; after a restart it is on again.</small></span>
               <input type="checkbox" role="switch" id="p-power" class="switch">
             </label>

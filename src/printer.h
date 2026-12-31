@@ -37,7 +37,8 @@ esp_err_t send(const std::vector<uint8_t> &data);
 esp_err_t status(std::vector<uint8_t> &reply);
 
 /* The printer's power, through the relay. On from boot; off only when switched off in the settings
-   (or for a moment when a printer that does not come up is power-cycled). */
+   (or for a moment when a printer that does not come up is power-cycled). Does nothing on a board
+   without a relay (board::HAS_RELAY): the printer is always on there. */
 void set_power(bool on);
 
 enum class State {

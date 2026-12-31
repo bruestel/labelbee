@@ -53,6 +53,11 @@ end free, and both USB breakouts at the bottom, which is the case's back edge: U
 supply, USB-A with a short cable to the printer. The D+ and D− wires to the USB-A socket are
 twisted.
 
+### Alternative: ESP32-P4
+
+labelbee also builds for the Waveshare ESP32-P4-Module-DEV-KIT, which has a USB-A socket for the
+printer and Ethernet, so nothing has to be soldered: [docs/esp32-p4.md](docs/esp32-p4.md).
+
 ## Building and flashing
 
 The firmware uses ESP-IDF 6.0.1 through [PlatformIO](https://platformio.org/)

@@ -153,6 +153,7 @@ I18N.add({
     'Das Passwort des Access Points ist leer (offen) oder hat 8 bis 63 Zeichen.',
   'NTP server or time zone too long.': 'NTP-Server oder Zeitzone zu lang.',
   'The printer is switched off. Switch it on in the settings.': 'Der Drucker ist ausgeschaltet. In den Einstellungen einschalten.',
+  'This board cannot switch the printer\'s power.': 'Dieses Board kann den Strom des Druckers nicht schalten.',
   'The printer does not respond. Is it connected?': 'Der Drucker meldet sich nicht. Ist er angeschlossen?',
   'The printer does not answer.': 'Der Drucker antwortet nicht.',
   'No tape inserted.': 'Kein Band eingelegt.',

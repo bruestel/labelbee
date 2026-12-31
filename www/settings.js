@@ -17,6 +17,9 @@ I18N.add({
   'Overview': 'Überblick',
   'Printer': 'Drucker',
   'WiFi': 'WLAN',
+  'no address yet': 'noch keine Adresse',
+  'no cable': 'kein Kabel',
+  'connected': 'verbunden',
   'Access point': 'Access Point',
   'Sections': 'Bereiche',
   'Network': 'Netzwerk',
@@ -349,6 +352,7 @@ function renderPrinter(p) {
   ]);
 
   $('#p-power').checked = !!p?.power;
+  $('#p-power-row').hidden = p?.powerSwitch === false;   // a board without the relay
   $('#p-state').textContent = `${p?.model || t('Printer')}: ${text}`;
   $('#p-cassette').textContent = cassette;
   $('#p-meter').value = percent ?? 0;
@@ -368,6 +372,19 @@ function renderInfo(i) {
   // log lines from before the clock was set: give them clock times now
   if (i.bootEpochMs && !info?.bootEpochMs) for (const el of $$('#log time[data-ms]')) el.textContent = clock(i.bootEpochMs + Number(el.dataset.ms));
   info = i;
+  // Ethernet: only on boards that have it
+  const e = i.ethernet;
+  $('#tile-eth').hidden = !e;
+  if (e) {
+    $('#te-value').textContent = e.ip ? t('connected') : e.link ? t('no address yet') : t('no cable');
+    $('#te-sub').textContent = e.ip || '';
+    $('#tile-eth').dataset.state = e.ip ? 'ok' : e.link ? 'warn' : '';
+    setFacts($('#te-facts'), [
+      e.ip && [t('Address'), `${e.ip}/${e.prefix}`],
+      e.ip && ['Gateway', e.gateway || '–'],
+      ['MAC', e.mac || '–'],
+    ]);
+  }
   // WiFi
   const w = i.wifi || {};
   const tw = $('#tile-wifi');
