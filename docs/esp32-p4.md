@@ -3,8 +3,8 @@
 The [ESP32-P4-Module-DEV-KIT](https://docs.waveshare.com/ESP32-P4-Module-DEV-KIT) needs no soldering:
 it has USB-A sockets for the printer, Ethernet, and an ESP32-C6 for WiFi.
 
-**Status: tried on a board with chip revision v3.2: labels print, over Ethernet. Joining a WiFi network
-and updating over the network have not been tried on the board yet.**
+**Status: tried on a board with chip revision v3.2: printing and updating work over Ethernet.
+Joining a WiFi network has not been tried on the board yet.**
 
 ## Setting up
 
