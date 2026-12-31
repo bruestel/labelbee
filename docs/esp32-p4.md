@@ -3,13 +3,14 @@
 The [ESP32-P4-Module-DEV-KIT](https://docs.waveshare.com/ESP32-P4-Module-DEV-KIT) needs no soldering:
 it has USB-A sockets for the printer, Ethernet, and an ESP32-C6 for WiFi.
 
-**Status: it builds, but has not been tried on the board with a printer yet.**
+**Status: tried on a board with chip revision v3.2: labels print, over Ethernet. Joining a WiFi network
+and updating over the network have not been tried on the board yet.**
 
 ## Setting up
 
 1. The chip must be revision v3.1 or newer; the bootloader refuses to start the firmware on older ones.
 2. Set the board's HOST/DEVICE jumper so that the USB port goes to the USB-A sockets. If the log
-   never shows a "USB hub" line, try the other position.
+   shows no "device connected" line after the printer is plugged in, try the other position.
 3. Connect the printer to any of the four USB-A sockets and, if you like, a network cable.
 4. Build and flash over the USB-C socket marked "UART", which also carries the serial console:
 

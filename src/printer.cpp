@@ -28,7 +28,6 @@ static constexpr uint16_t PID_PRINTER  = 0x1002;
 static constexpr size_t   REPORT_SIZE  = 64;
 static constexpr uint8_t  ESC          = 0x1B;
 static constexpr uint8_t  HID_CLASS    = 0x03;
-static constexpr uint8_t  HUB_CLASS    = 0x09;
 static constexpr uint8_t  XFER_BULK    = 0x02;
 static constexpr uint8_t  XFER_INTR    = 0x03;
 static constexpr uint32_t WAIT_MS      = 2000;  // for one transfer; a 64-byte report takes a few ms
@@ -412,16 +411,15 @@ static void on_new_device(uint8_t address) {
   ESP_ERROR_CHECK(usb_host_get_device_descriptor(dev, &desc));
   ESP_ERROR_CHECK(usb_host_get_active_config_descriptor(dev, &cfg));
 
-  // A hub on the board, or something else next to the printer on that hub: not ours, and it must not
-  // take the printer's place in s_dev. Closed at once, so its disconnect is not reported here.
-  const bool hub  = desc->bDeviceClass == HUB_CLASS;
+  // Something else next to the printer (a board with a hub has several sockets) must not take the
+  // printer's place in s_dev. Closed at once, so its disconnect is not reported here.
   const bool dymo = desc->idVendor == VID_DYMO && (desc->idProduct == PID_STORAGE || desc->idProduct == PID_PRINTER);
   xSemaphoreTake(s_lock, portMAX_DELAY);
   const bool have_printer = s_dev.mode == Mode::Storage || s_dev.mode == Mode::Printer;
   xSemaphoreGive(s_lock);
-  if (hub || have_printer) {
-    ESP_LOGI(TAG, "%s %04x:%04x at address %u%s", hub ? "USB hub" : "device", desc->idVendor, desc->idProduct, address,
-             hub ? "" : dymo ? ": a second printer, ignored" : ": ignored, the printer is connected");
+  if (have_printer) {
+    ESP_LOGI(TAG, "device %04x:%04x ignored: %s", desc->idVendor, desc->idProduct,
+             dymo ? "a second printer" : "the printer is connected");
     usb_host_device_close(s_client, dev);
     return;
   }
