@@ -3,6 +3,10 @@
    a way in when the home network is gone), and next to it the device joins the configured WiFi,
    by DHCP or with a fixed address. mDNS announces <name>.local, SNTP sets the clock.
 
+   On the ESP32-P4 board there is Ethernet too (always on, by DHCP, preferred while it has an
+   address), and WiFi is the board's ESP32-C6, reached over SDIO. It is started in the background and
+   may fail or stop answering; Ethernet and the web interface do not wait for it.
+
    Changed settings take effect after a restart (web.cpp restarts after saving): simpler and more
    reliable than tearing down and rebuilding WiFi, mDNS and SNTP in place.
 */

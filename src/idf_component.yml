@@ -1,9 +1,24 @@
 ## The USB host library left ESP-IDF with version 6 and lives in the component registry.
 dependencies:
-  espressif/usb: "^1.0.0"
+  espressif/usb:
+    matches:
+      - if: "target != esp32p4"
+        version: "^1.0.0"
+      ## full speed only host port (main.cpp), as already used with this board's hub elsewhere
+      - if: "target == esp32p4"
+        version: "1.6.1"
   ## mDNS (labelbee.local) is a managed component too.
   espressif/mdns: "^1.8.0"
   ## The file system for the label templates.
   joltwallet/littlefs: "^1.23.0"
   ## The settings are JSON (cJSON left ESP-IDF with version 6).
   espressif/cjson: "^1.7.18"
+  ## ESP32-P4 only: the WiFi API, carried out by the board's ESP32-C6 (ESP-Hosted over SDIO).
+  espressif/esp_wifi_remote:
+    version: "1.6.5"
+    rules:
+      - if: "target == esp32p4"
+  espressif/esp_hosted:
+    version: "2.13.1"
+    rules:
+      - if: "target == esp32p4"

@@ -1,0 +1,24 @@
+# On top of sdkconfig.defaults, for the Waveshare ESP32-P4-Module-DEV-KIT: ESP32-P4NRW32 (32 MB PSRAM
+# in the package), 16 MB flash, an ESP32-C6 for WiFi, 100 Mbit/s Ethernet (IP101). docs/esp32-p4.md
+
+# --- Chip --------------------------------------------------------------------
+# Revision v3.1 or newer. Images for v3.x and for v0.x/v1.x are not interchangeable.
+CONFIG_ESP32P4_REV_MIN_301=y
+
+# --- Flash -------------------------------------------------------------------
+# The bootloader does not fit below the ESP32-S3's partition table at 0x8000.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_esp32p4.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x10000
+
+# --- PSRAM -------------------------------------------------------------------
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_SPEED_200M=y
+
+# --- USB host ----------------------------------------------------------------
+# The four USB-A sockets are behind a hub (CH334F). The printer is a full speed device and the host
+# library has no transaction translator, so main.cpp also keeps the port at full speed (fsls_only).
+CONFIG_USB_HOST_HUBS_SUPPORTED=y
+
+# --- Network -----------------------------------------------------------------
+CONFIG_ETH_ENABLED=y
+CONFIG_ETH_USE_ESP32_EMAC=y

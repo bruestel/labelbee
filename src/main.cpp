@@ -1,10 +1,10 @@
 /*
-   labelbee: firmware for a network label printer (ESP32-S3 + DYMO LabelManager PnP).
+   labelbee: firmware for a network label printer (ESP32-S3 or ESP32-P4 + DYMO LabelManager PnP).
 
    A console on UART0 (the USB-C socket with the USB-serial chip, 115200 baud) switches the
    printer's power and talks to it:
 
-     relay [on|off]          printer power (the relay on GPIO4); without an argument: its state
+     relay [on|off]          printer power (the relay, if there is one); without an argument: its state
      usb                     what is connected on the USB host port
      status                  ask the printer for its status (ESC A)
      print [6|9|12]          print a test label on 6, 9 or 12 mm tape (default 12)
@@ -66,6 +66,11 @@ static void usb_host_task(void *main_task) {
       .skip_phy_setup = false,
       .intr_flags     = ESP_INTR_FLAG_LOWMED,
   };
+#if CONFIG_IDF_TARGET_ESP32P4
+  // The printer is a full speed device behind the board's high speed hub, and the host library has
+  // no transaction translator for that: run the port, and with it the hub, at full speed.
+  config.fsls_only = true;
+#endif
   ESP_ERROR_CHECK(usb_host_install(&config));
   xTaskNotifyGive(static_cast<TaskHandle_t>(main_task));
 
@@ -79,6 +84,10 @@ static void usb_host_task(void *main_task) {
 
 
 static int cmd_relay(int argc, char **argv) {
+  if (!board::HAS_RELAY) {
+    std::printf("no relay: the printer is always powered\n");
+    return argc >= 2 ? 1 : 0;
+  }
   if (argc >= 2 && std::strcmp(argv[1], "on") == 0)
     printer::set_power(true);
   else if (argc >= 2 && std::strcmp(argv[1], "off") == 0)
@@ -164,7 +173,7 @@ static void start_console() {
   ESP_ERROR_CHECK(esp_console_new_repl_uart(&uart_config, &repl_config, &repl));
 
   esp_console_register_help_command();
-  register_command("relay", "Printer power: switch the relay on GPIO4, or show its state", "[on|off]", cmd_relay);
+  register_command("relay", "Printer power: switch the relay, or show its state", "[on|off]", cmd_relay);
   register_command("usb", "Show what is connected on the USB host port", nullptr, cmd_usb);
   register_command("status", "Ask the printer for its status (ESC A)", nullptr, cmd_status);
   register_command("print", "Print a test label on 6, 9 or 12 mm tape", "[6|9|12]", cmd_print);

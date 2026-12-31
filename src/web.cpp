@@ -2,6 +2,7 @@
 
 #include "board.h"
 #include "config.h"
+#include "eth.h"
 #include "json.h"
 #include "label.h"
 #include "logbuf.h"
@@ -209,11 +210,11 @@ static const char *state_name(printer::State s) {
 static std::string printer_json() {
   const printer::State  state = printer::state();
   const printer::Status st    = printer::last_status();
-  char                  json[256];
+  char                  json[320];
   std::snprintf(json, sizeof(json),
-                "{\"model\":\"LabelManager PnP\",\"state\":\"%s\",\"power\":%s,\"statusKnown\":%s,"
+                "{\"model\":\"LabelManager PnP\",\"state\":\"%s\",\"power\":%s,\"powerSwitch\":%s,\"statusKnown\":%s,"
                 "\"cassette\":%s,\"busy\":%s,\"charging\":%s,\"batteryPercent\":%u,\"batteryMv\":%u}",
-                state_name(state), board::printer_power() ? "true" : "false", st.valid ? "true" : "false",
+                state_name(state), board::printer_power() ? "true" : "false", board::HAS_RELAY ? "true" : "false", st.valid ? "true" : "false",
                 st.cassette ? "true" : "false", st.busy ? "true" : "false", st.charging ? "true" : "false",
                 st.battery_percent, st.battery_mv);
   return json;
@@ -264,6 +265,8 @@ static esp_err_t post_print(httpd_req_t *req) {
 }
 
 static esp_err_t post_power(httpd_req_t *req) {
+  if (!board::HAS_RELAY)
+    return send_error(req, "409 Conflict", "This board cannot switch the printer's power.");
   printer::set_power(query_param(req, "on") == "1");
   return get_status(req);
 }
@@ -365,7 +368,7 @@ static void restart_soon() {
         vTaskDelay(pdMS_TO_TICKS(1000));
         esp_restart();
       },
-      "restart", 2048, nullptr, 2, nullptr);
+      "restart", 4096, nullptr, 2, nullptr);
 }
 
 static esp_err_t get_settings(httpd_req_t *req) { return send_json(req, config::to_json()); }
@@ -427,7 +430,13 @@ static esp_err_t get_info(httpd_req_t *req) {
       static_cast<unsigned>(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024),
       static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), static_cast<unsigned>(used / 1024),
       static_cast<unsigned>(total / 1024));
-  return send_json(req, std::string(json) + printer_json() + "}");
+  std::string wired;
+  if (eth::PRESENT) {
+    const eth::Info e = eth::info();
+    wired = std::string(",\"ethernet\":{\"link\":") + (e.link ? "true" : "false") + ",\"ip\":\"" + e.ip + "\",\"prefix\":" +
+            std::to_string(e.prefix) + ",\"gateway\":\"" + e.gateway + "\",\"mac\":\"" + e.mac + "\"}";
+  }
+  return send_json(req, std::string(json) + printer_json() + wired + "}");
 }
 
 /* The WiFi networks in reach, for choosing one in the settings. */
